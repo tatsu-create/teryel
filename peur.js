@@ -58,7 +58,7 @@ async function coupPorte(){if(!arme('porte'))return;fait();const d=S.du||0;muet(
 // Le feu s'éteint. Quand il revient, tout le monde te regarde
 async function fixe(){if(!arme('fixe'))return;fait();muet(.4);Son.joue('eteint',{p:P.feu,g:.8});Encre.vers({lampe:0,lune:.05,amb:0,noir:.96},.7);await attends(hasard(3.4,5));noirNet(1);Encre.montre(S.tiziri?'fixe1':'fixe2',.01);Encre.vers({lampe:.95,lune:.4,amb:.12,zoom:1.06},.001);E.fx=0;E.fy=-.2;await attends(.1);noirNet(0);Son.cri('choc',O.doux,.75);cogne(.9,[90,30,90]);dur(1,.02);Encre.vers({zoom:1.24},1.6);await attends(1.6);noirNet(1);E.fy=0;dur(0,.5);Encre.vers({zoom:1.06},.01);await attends(2.2);Son.joue('flamme',{p:P.feu,g:.4});ambiance({feu:.7,vent:.15,siffle:.1,jedda:.4},2);va(cercle3(),.01);Encre.vers({noir:0},2);coeur(.5);await attends(6);coeur(0)}
 // ---------- l'accueil : on frappe, et parfois quelqu'un d'autre est là
-const porteMenu=(d=1.2,n='porte2')=>{$('acc').classList.remove('nuit');Object.assign(E,{fx:0,fy:0,souffle:1});Encre.montre(n,.01);Encre.vers({lampe:.5,lune:1,amb:.05,zoom:1.32,haut:.12,neige:0,dur:.7,gel:0,flou:.4,noir:0},d)};
+const porteMenu=(d=1.2,n='porte2')=>{$('acc').classList.remove('nuit');Object.assign(E,{fx:0,fy:0,souffle:1});Encre.montre(n,.01);Encre.vers({lampe:.5,lune:1,amb:.05,zoom:1.32,haut:.12,neige:0,dur:0,gel:0,flou:.4,noir:0},d)};
 const bruitMenu=(d=2)=>{Son.niv('vent',.3,d);Son.niv('siffle',.14,d);Son.niv('feu',.12,d)};
 async function vieMenu(){Son.regarde('porte');let vu=false;
  // après la première mort, on est sûr de la voir une fois. Ensuite, c'est rare
