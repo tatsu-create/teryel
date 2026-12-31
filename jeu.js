@@ -14,12 +14,8 @@ let finTexte=null;
 let now=0,pause=true,vitesse=1,att=[],run=0,der=0;
 const STOP={};
 const attends=s=>{const r=run;return new Promise((ok,ko)=>att.push({t:now+s,r,ok,ko}))};
-function bat(ms){const dt=Math.min(.1,(ms-der)/1000||0);der=ms;const q=!pause&&Encre.manque;fige(dt,q);if(!pause||!$('acc').hidden){if(!q)now+=dt*vitesse;Encre.image(q?0:pause?dt:dt*Math.min(vitesse,20),ms/1000)}
- const f=att.filter(a=>a.r!==run||a.t<=now);if(f.length){att=att.filter(a=>!f.includes(a));for(const a of f)a.r===run?a.ok():a.ko(STOP)}tient(q?0:dt*vitesse);requestAnimationFrame(bat)}
-// Une image n'est pas encore là : le temps s'arrête, rien n'est sauté. Après une seconde, on le dit
-let gt=0,gd=0,gk=0,gv=false,gl1=false;
-function fige(dt,q){if(!q){if(gv)ecrisDit('voix');gv=false;gt=gd=gk=0;return}gt+=dt;if(gt>.9&&!gv){gv=true;const d=dits.voix;dits.voix={k:'charge'};ecrisDit('voix');dits.voix=d}
- if(!gl1&&gt-gd>1.5){gd=gt;gl1=true;Encre.charge(q,true).catch(()=>{gk++}).finally(()=>{gl1=false})}if(gk>3){gk=0;pret=false;accueil();bouton('echec')}}
+function bat(ms){const dt=Math.min(.1,(ms-der)/1000||0);der=ms;if(!pause||!$('acc').hidden){now+=dt*vitesse;Encre.image(pause?dt:dt*Math.min(vitesse,20),ms/1000)}
+ const f=att.filter(a=>a.r!==run||a.t<=now);if(f.length){att=att.filter(a=>!f.includes(a));for(const a of f)a.r===run?a.ok():a.ko(STOP)}tient(dt*vitesse);requestAnimationFrame(bat)}
 const differe=()=>{let ok,ko;const p=new Promise((a,b)=>{ok=a;ko=b});p.catch(()=>{});return{p,ok,ko}};
 let cours=[];const attente=()=>{const d=differe();cours.push(d);return d};
 const nouveau=()=>{run++;for(const d of cours)d.ko(STOP);cours=[]};
@@ -217,21 +213,16 @@ const garde=()=>ecrit('partie',partie);
 let nuit=1;
 function debut(n){const d=JSON.parse(JSON.stringify(partie.deb[n]||{}));Object.assign(d,TIRE[n](d));d.reg=[];d.vus=[];const r=RARES[n];d.choc=tireChoc(n);d.rare=r&&Math.random()<1/8?r[Math.floor(Math.random()*r.length)]:null;return d}
 const liste=(n,s)=>[...SCENES[n](s).flatMap(x=>[x,...[...(Encre.VARI[x]||'')].map(k=>x+k)]),...(s.choc=='vitre'?['fen6']:s.choc=='fixe'?[s.tiziri?'fixe1':'fixe2']:[]),...(s.rare?[RIMG[s.rare]]:[])];
-// La nuit commence dès que ses premières scènes sont là ; les autres arrivent dans l'ordre où on les voit
-const ORDRE={1:["tresse0 tresse1 tresse2 gros1 gros8 tresse3 porte1 gros9 ouvert1", "gros5 bras0 gros1 bols1 bols2 gros3 gros8 gros9 porte2", "foyer8 porte1 gros3 gros1 porte0 fen0", "gros3 ouvert5 foyer5 gros9 depart1 porte0 depart2 gros1 porte2", "foyer1 fen0 porte0 fen5 fen1 porte4 fen2 gros2", "porte0 porte1 dessous1 ouvert1 bols1 gros3", "foyer3 fen2 porte0 fen0", "porte2 dessous2 porte3 dessous3 gros3 ouvert10 porte0 dos1 dos2 mue3", "porte0 foyer3e fen2 fen0", "porte0 porte1 ouvert2 dessous1 dessous7 gros9 ouvert10 ouvert13 dos1 dos2 mue3", "foyer7e porte1 porte0 ouvert2 ouvert10 dessous1 gros9 dos1 dos2 mue3", "traces0 gros1"],
- 2:["foyer7 main1 gros9 foyer3 gros1 gros5", "foyer7 foyer3 foyer7e foyer3e gros3 gros1 porte0 ouvert5", "porte0 fen0 porte4 foyer5e foyer1e fen3", "porte0 porte1 porte2 dessous5 foyer5e foyer1e dessous6 ouvert11 ouvert12 foyer1 mue3", "foyer5e porte2 foyer1e foyer1 gros9 gros1 dessous2 porte0 mue4 mue5 mue3", "porte0 porte1 dessous1 dessous2 ouvert6 foyer5e foyer3 foyer3e mue4 mue5 mue3", "foyer3 fen0 porte0 porte1 foyer5e dessous1 dessous2 ouvert10 ouvert6 dos1 foyer7e dos2 foyer7 mue3", "foyer7 foyer3"],
- 3:["foyer7 foyer3 gros1 main1 gros2 gros3 tresse1 tresse2 tresse3 gros8", "porte0 porte1 main1 ouvert10 dos1 dos2 mue3", "porte0 cercle4 cercle2 cercle3 gros3 gros4 cercle1 cercle5 gros5 gros7 gros6 gros1 fixe1 fixe2", "cercle4 cercle2 cercle3 gros2 gros7 cercle1 cercle5 gros1 gros3 gros4 cri4 gros5 gros6 cri1 cri5 cri2 cri3", "porte1 cercle4 cercle2 cercle3 cercle1 cercle5 dessous1 ouvert9 ouvert1 gros6 gros7 gros4 ouvert2 mue1 mue6 mue4 mue2 mue7 mue5 brule1 mue3", "foyer7 foyer3 chene1 chene2 porte2 gros1 ouvert14"]};
-const scenes=(n,s,i)=>{const l=liste(n,s);return(ORDRE[n][i]||'').split(' ').filter(x=>l.includes(x))};
-const besoin=(n,s,i)=>['porte0',...scenes(n,s,i).slice(0,i?4:3)];
-const suivantes=(n,s,i)=>{const l=liste(n,s),r=[];for(let k=i;k<ORDRE[n].length;k++){const c=scenes(n,s,k);r.push(...c,...c.flatMap(x=>[...(Encre.VARI[x]||'')].map(v=>x+v)).filter(x=>l.includes(x)))}return[...new Set([...besoin(n,s,i),...r,...l])]};
-async function prepare(n,s,f,i=0,avec){const l=suivantes(n,s,i);Encre.libere([...l,'porte0','porte2']);Encre.ordre(l);await Promise.all([...besoin(n,s,i).map(x=>Encre.charge(x,true).then(f)),avec]);for(const x of l)Encre.charge(x).catch(()=>{});Encre.ordre(l)}
-// entre deux chapitres, dans le noir, on attend les scènes du suivant
-const complet=async(n,s,i)=>{const l=scenes(n,s,i),son=Son.reste();son.catch(()=>{});if(l.every(Encre.a)&&Son.fini)return;const r=run;mets('voix','charge');for(let k=0;;k++)try{await Promise.all([...l.map(x=>Encre.charge(x,true)),Son.reste()]);break}catch(e){if(k>2)throw e;await new Promise(r=>setTimeout(r,1500))}if(r===run)mets('voix')};
+// La nuit commence dès que son premier chapitre est là ; le reste arrive pendant qu'on joue
+const TOT={1:/^(porte[01]|tresse|gros[1589]|ouvert1$|bras0)/,2:/^(porte0|main1|foyer|gros[1359])/,3:/^(porte0|main1|foyer|tresse|gros[1238])/};
+const premiers=(n,s,i)=>i>0?liste(n,s):liste(n,s).filter(x=>TOT[n].test(x));
+async function prepare(n,s,f,i){const l=liste(n,s);Encre.libere([...l,'porte0','porte2']);await Promise.all(premiers(n,s,i).map(x=>Encre.charge(x).then(f)));Promise.all(l.map(Encre.charge)).catch(()=>{})}
+const complet=async(n,s)=>{if(liste(n,s).every(Encre.a))return;const r=run;mets('voix','charge');for(let k=0;;k++)try{await Promise.all(liste(n,s).map(Encre.charge));break}catch(e){if(k>2)throw e;await new Promise(r=>setTimeout(r,1500))}if(r===run)mets('voix')};
 let prochain=null;const prevoir=(n,neuf)=>{const m=partie.memo;prochain=!neuf&&m?.n==n&&m.i>0?{n,i:m.i,s:m.s}:{n,i:0,s:debut(n)}};
 async function joue(n=nuit,de=0,etat,apres){nouveau();nuit=n;cp=de;if(!de)partie.err={n,c:0};lache();sn++;tn++;$('ann').classList.remove('v');$('sig').classList.remove('v');E.bra=0;E.cass=-1;$('bra').hidden=$('pad').hidden=true;$('acc').hidden=$('fin').hidden=$('opt').hidden=true;$('bas').hidden=$('men').hidden=false;pause=false;finTexte=null;mets('voix');mets('bruit');S={};actions([]);lieux(false);coeur(0);Son.silence();Son.oreille(false);Object.assign(E,{noir:1,rouge:1,zoom:1.06,flou:.4,fx:0,fy:0,coup:0,neige:0,haut:0,dur:0,gel:0,souffle:1});Encre.vers({noir:1,rouge:1,zoom:1.06,flou:.4,haut:0,dur:0,gel:0},.001);
- S=etat?JSON.parse(JSON.stringify(etat)):debut(n);const r=run,C=NUITS[n];if(besoin(n,S,de).some(x=>!Encre.a(x))||(de&&!Son.fini)){mets('voix','charge');try{await prepare(n,S,null,de,de?Son.reste():null)}catch(e){console.error(e);if(r===run){accueil();bouton('echec')}return}if(r!==run)return;mets('voix')}else prepare(n,S,null,de).catch(()=>{});
+ S=etat?JSON.parse(JSON.stringify(etat)):debut(n);const r=run,C=NUITS[n];if(liste(n,S).some(x=>!Encre.a(x))){mets('voix','charge');try{await prepare(n,S,null,de)}catch(e){console.error(e);if(r===run){accueil();bouton('echec')}return}if(r!==run)return;mets('voix')}
  S.err=Math.min(2,erreurs(n));if(apres)ruse();partie.memo=memo={n,i:de,s:copie()};garde();
- try{if(!de){await attends(.6);await dire(null,'regle',.8)}else await rappel();for(cp=de;cp<C.length;cp++){if(cp>de){try{await complet(n,S,cp)}catch(e){console.error(e);if(r===run){accueil();bouton('echec')}return}if(r!==run)return}memo={n,i:cp,s:copie()};partie.memo=memo;garde();await C[cp]()}}catch(e){if(e===STOP||r!==run)return;if(e.fin)finit(e.fin);else{console.error(e);throw e}}}
+ try{if(!de){await attends(.6);await dire(null,'regle',.8)}else await rappel();for(cp=de;cp<C.length;cp++){if(cp>de){try{await complet(n,S)}catch(e){console.error(e);if(r===run){accueil();bouton('echec')}return}if(r!==run)return}memo={n,i:cp,s:copie()};partie.memo=memo;garde();await C[cp]()}}catch(e){if(e===STOP||r!==run)return;if(e.fin)finit(e.fin);else{console.error(e);throw e}}}
 // ---------- le matin : bilan, ou fin
 const hab1=h=>['ecouter','demander','dessous'].filter(k=>h?.[k]).sort((a,b)=>h[b]-h[a])[0]||null;
 const FINS={vie:['f_vie','a3'],perte:['f_perte','c2'],n2:['f_n2','n2_vie'],seuil:['f_seuil','p_seuil'],chene:['f_chene','p_chene'],vide:['f_vide','p_chene'],visage:['f_visage','p_visage'],i_froid:['f_froid','i_froid']};
@@ -248,7 +239,7 @@ function finit(k){const perte=!FINS[k]||k=='i_froid';if(perte)faute();const nb=e
  $('f1').onclick=()=>trois?joue(n):mrt?joue(m.n,m.i,m.s,true):suite?joue(n+1,0,q.s):joue(n);$('f2').onclick=()=>joue(n);$('f3').onclick=()=>accueil()}
 function accueil(){nouveau();$('bra').hidden=$('pad').hidden=true;E.bra=0;Son.silence();coeur(0);pause=true;$('bas').hidden=$('men').hidden=$('opt').hidden=$('fin').hidden=true;$('acc').hidden=false;S={};
  finTexte=()=>{$('nu').replaceChildren(...[1,2,3].map(n=>{const b=document.createElement('button');b.className=n==nuit?'on':'';b.textContent=n;b.setAttribute('aria-label',T('nuit'+n));b.setAttribute('aria-pressed',n==nuit);b.disabled=n>partie.n;b.onclick=()=>{if(n!=nuit){nuit=n;prevoir(n);finTexte();if(pret||!audio)charge()}};return b}));$('sou').textContent=T('nuit'+nuit);$('re').hidden=!prochain?.i;if(pret)bouton(prochain?.i?'reprend':'jouer')};
- Object.assign(E,{noir:0,rouge:1,zoom:1.1,flou:.4,neige:0,fx:0,fy:0,haut:0,dur:0,gel:0,souffle:1});porteMenu(.01);nuit=partie.memo?.n||partie.n;prevoir(nuit);finTexte();if(pret){if(besoin(nuit,prochain.s,prochain.i).some(x=>!Encre.a(x)))charge();else prepare(nuit,prochain.s,null,prochain.i).catch(()=>{})}seul(vieMenu)}
+ Object.assign(E,{noir:0,rouge:1,zoom:1.1,flou:.4,neige:0,fx:0,fy:0,haut:0,dur:0,gel:0,souffle:1});porteMenu(.01);nuit=partie.memo?.n||partie.n;prevoir(nuit);finTexte();if(pret&&liste(nuit,prochain.s).some(x=>!Encre.a(x)))charge();seul(vieMenu)}
 const suspend=on=>{pause=on;const c=Son.C;if(c)on?c.suspend():c.resume()};
 $('men').onclick=()=>{suspend(true);lache();options('pause')};
 // les mêmes réglages, ouverts depuis la nuit ou depuis l'accueil
@@ -263,8 +254,8 @@ const cv=$('cv');addEventListener('pointermove',e=>{const r=cv.getBoundingClient
 // ---------- chargement
 let pret=false,audio=null,tour=0;
 const bouton=k=>{$('go').firstChild.dataset.t=k;$('go').firstChild.textContent=T(k);$('go').disabled=k=='charge'};
-async function charge(){const n=++tour;pret=false;bouton('charge');let fait=0;$('prog').style.visibility='visible';const{n:pn,s:ps,i:pi}=prochain,l=besoin(pn,ps,pi),tot=l.length+(audio?0:Son.NB),av=()=>{if(n==tour)$('prog').firstChild.style.width=100*++fait/tot+'%'};
- try{const son=audio||Son.charge(av).then(()=>{audio=true});await prepare(pn,ps,av,pi,pn>1||pi?Promise.all([son,Son.reste()]):son);if(n!=tour)return;Son.reste().catch(()=>{});pret=true;$('prog').style.visibility='hidden';for(const[k,o]of[['vent',{hors:1}],['siffle',{hors:1,p:P.fen}],['feu',{p:P.feu}],['jedda',{p:P.jedda}],['peur',{}],['dort',{p:P.maman}],['grenouilles',{}],['oiseaux',{hors:1}]])Son.nappe(k,o);bouton(prochain.i?'reprend':'jouer')}catch(e){console.error(e);if(n==tour)bouton('echec')}}
+async function charge(){const n=++tour;pret=false;bouton('charge');let fait=0;$('prog').style.visibility='visible';const l=premiers(prochain.n,prochain.s,prochain.i),tot=l.length+(audio?0:Son.NB),av=()=>{if(n==tour)$('prog').firstChild.style.width=100*++fait/tot+'%'};
+ try{await Promise.all([prepare(prochain.n,prochain.s,av,prochain.i),audio||Son.charge(av).then(()=>{audio=true})]);if(n!=tour)return;pret=true;$('prog').style.visibility='hidden';for(const[k,o]of[['vent',{hors:1}],['siffle',{hors:1,p:P.fen}],['feu',{p:P.feu}],['jedda',{p:P.jedda}],['peur',{}],['dort',{p:P.maman}],['grenouilles',{}],['oiseaux',{hors:1}]])Son.nappe(k,o);bouton(prochain.i?'reprend':'jouer')}catch(e){console.error(e);if(n==tour)bouton('echec')}}
 $('go').onclick=()=>{if(!pret)return charge();Son.C.resume();const q=prochain;seul(()=>joue(q.n,q.i,q.s))};
 $('re').onclick=()=>{if(!pret)return;Son.C.resume();seul(()=>joue(nuit))};
 // appelé par index.html, quand les trois nuits sont lues

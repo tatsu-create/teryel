@@ -60,14 +60,8 @@ const pousse=n=>{const x=tx[n];if(!x)return true;x.u=++hor;if(x.t.length<3)x.t.p
 const vide=()=>{const l=Object.keys(tx).filter(k=>tx[k].t.length&&k!==cur&&k!==nxt);if(l.length<CAP)return;const k=l.sort((a,b)=>tx[a].u-tx[b].u)[0];tx[k].t.forEach(t=>gl.deleteTexture(t));tx[k].t=[]};
 const prete=n=>{while(!pousse(n));return tx[n].t};
 // une seule image par nom en mémoire ; libere() rend la mémoire du téléphone entre deux nuits
-// quatre scènes à la fois, dans l'ordre où on les demande ; une scène pressée passe devant tout le monde
-const att={};let rang=[],enc=0;
-const lit1=q=>{enc++;Promise.all(['a','b','c'].map(k=>img(`img/${q.n}_${k}.jpg`))).then(im=>{tx[q.n]={im,t:[],u:0};if(file.length<CAP-3)file.push(q.n);delete att[q.n];q.ok()},e=>{delete att[q.n];q.ko(e)}).finally(()=>{enc--;suit()})},suit=()=>{while(enc<4&&rang.length)lit1(rang.shift())};
-function charge(n,vite){if(tx[n])return Promise.resolve();vite=vite===true;const i=rang.findIndex(q=>q.n==n);if(att[n]){if(vite&&i>=0)lit1(rang.splice(i,1)[0]);return att[n]}let q;const p=att[n]=new Promise((ok,ko)=>{q={n,ok,ko}});if(vite)lit1(q);else{rang.push(q);suit()}return p}
-const ordre=l=>{const r=q=>{const i=l.indexOf(q.n);return i<0?999:i};rang.sort((a,b)=>r(a)-r(b))};
-// une scène demandée trop tôt : on garde l'image d'avant, et jeu.js arrête le temps jusqu'à ce qu'elle arrive
-let manque=null;
-function libere(garde){rang=rang.filter(q=>garde.includes(q.n)||(delete att[q.n],false));for(const k in tx)if(!garde.includes(k)&&k!==cur&&k!==nxt){tx[k].t.forEach(t=>gl.deleteTexture(t));delete tx[k]}}
+const att={};const charge=n=>tx[n]?Promise.resolve():att[n]??=Promise.all(['a','b','c'].map(k=>img(`img/${n}_${k}.jpg`))).then(im=>{tx[n]={im,t:[],u:0};if(file.length<CAP-3)file.push(n)}).finally(()=>delete att[n]);
+function libere(garde){for(const k in tx)if(!garde.includes(k)&&k!==cur&&k!==nxt){tx[k].t.forEach(t=>gl.deleteTexture(t));delete tx[k]}}
 // le grain monte quand elle approche, puis s'en va tout seul : jamais plus de quelques secondes
 let sale=0,pres=99;const salit=dt=>{if(E.dur<.5)pres=-1;else if(pres<0&&E.dur>.6)pres=0;if(pres>=0)pres+=dt;const c=E.doux?0:pres>=0&&pres<4.5?1:0;sale+=(c-sale)*Math.min(1,dt*(c?3:.9))};
 // Les vraies clignent des yeux et bougent les lèvres. Celle qui a pris leur place ne cligne jamais
@@ -78,9 +72,9 @@ function visage(dt){const l=VARI[cur];if(!l||nxt)return[null,0];
  if(bou>.02&&tx[cur+'p']?.t.length>2){bou*=Math.max(0,1-dt*12);return[cur+'p',bou]}bou=0;
  if(tx[cur+'c']?.t.length>2){cli-=dt;if(cli<=0){clt+=dt;const p=clt/.24;if(p>=1){clt=0;cli=Math.random()<.18?.12:2.2+Math.random()*3.6}return[cur+'c',Math.sin(Math.min(1,p)*Math.PI)]}}return[null,0]}
 let mt=0,md=.6;const plan=n=>/^(gros|depart|tresse|bols)/.test(n)?n.replace(/^(tresse|bols|depart)\d$/,'$1'):n.replace(/\d+e?$/,'');
-function montre(n,duree=.6){if(!tx[n]&&cur){manque={n,duree};charge(n,true).catch(()=>{});return}manque=null;if(cur===n&&!nxt)return;if(nxt){cur=nxt}if(!cur){cur=n;return}if(cur===n){nxt=null;return}nxt=n;mt=0;md=Math.max(.01,duree)}
+function montre(n,duree=.6){if(cur===n&&!nxt)return;if(nxt){cur=nxt}if(!cur){cur=n;return}if(cur===n){nxt=null;return}nxt=n;mt=0;md=Math.max(.01,duree)}
 function vers(o,d=1){for(const k in o)cible[k]={a:E[k],b:o[k],t:0,d:Math.max(.001,d)}}
-function image(dt,t){if(manque&&tx[manque.n])montre(manque.n,manque.duree);for(const k in cible){const c=cible[k];c.t+=dt;const p=Math.min(1,c.t/c.d);E[k]=c.a+(c.b-c.a)*p*p*(3-2*p);if(p>=1)delete cible[k]}
+function image(dt,t){for(const k in cible){const c=cible[k];c.t+=dt;const p=Math.min(1,c.t/c.d);E[k]=c.a+(c.b-c.a)*p*p*(3-2*p);if(p>=1)delete cible[k]}
  if(nxt){mt+=dt/md;if(mt>=1){cur=nxt;nxt=null}}E.x+=(E.tx-E.x)*Math.min(1,dt*3);E.y+=(E.ty-E.y)*Math.min(1,dt*3);E.coup=Math.max(0,E.coup-dt*2.6);salit(dt);if(!cur||!tx[cur])return;
  const ms=performance.now()-(cv.t0||0);cv.t0=performance.now();if(ms>4&&ms<200){cv.lent=(cv.lent||16)*.97+ms*.03;if(cv.lent>27&&(cv.def||1)>.6){cv.def=(cv.def||1)*.8;cv.lent=16}}
  const R=Math.min(devicePixelRatio||1,1080/Math.max(cv.clientWidth,1)*(innerWidth>innerHeight?2:1),3)*(cv.def||1),w=Math.round(cv.clientWidth*R),h=Math.round(cv.clientHeight*R);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}gl.viewport(0,0,w,h);
@@ -90,4 +84,4 @@ function image(dt,t){if(manque&&tx[manque.n])montre(manque.n,manque.duree);for(c
  // même plan : fondu. Autre plan : on passe par le noir, sinon les visages flottent sur l'image suivante
  const coupe=nxt&&plan(nxt)!=plan(cur);f('mixe',!nxt?va:coupe?+(mt>=.5):mt*mt*(3-2*mt));const nuit=coupe?Math.min(1,(1-Math.abs(2*mt-1))*1.5):0;f('t',t);f('asp',w/h);f('noir',1-(1-E.noir)*(1-nuit*nuit*(3-2*nuit)));f('neige',E.neige);f('dur',E.dur);f('doux',E.doux);f('gel',E.gel);f('sale',sale);f('coup',E.coup*(E.doux?.3:1));f('flou',E.flou);f('zoom',E.zoom+.012*Math.sin(t*.55)*E.souffle);gl.uniform3f(U.lum,E.lampe*fl,E.lune,E.amb);gl.uniform2f(U.oeil,E.x+.12*Math.sin(t*.31),E.y+.08*Math.sin(t*.43));const mz=.49-.5/(E.zoom-.012);f('haut',Math.max(-Math.max(0,mz),Math.min(Math.max(0,mz),E.haut)));gl.uniform4f(U.bra,E.b0,E.b1,E.b2,E.bra);f('cass',E.cass);gl.uniform2f(U.foc,E.fx,E.fy);gl.drawArrays(gl.TRIANGLES,0,3)}
 const ou=(ix,iy)=>{const w=cv.clientWidth,h=cv.clientHeight,a=w/h/.6;let x=(ix-.5-E.fx)*E.zoom+E.fx,y=(.5-iy-E.fy)*E.zoom+E.fy;if(a<1)x/=a;else y*=a;return[(.5+x)*w,(.5-y)*h]};
-return{VARI,bientot:l=>{file=l.filter(n=>tx[n]&&tx[n].t.length<3).slice(0,CAP-4)},dit:v=>{parole=v},ou,init,charge,ordre,libere,get manque(){return manque&&manque.n},a:n=>!!tx[n],montre,vers,image,E,get sale(){return sale},get vue(){return nxt||cur}}})();
+return{VARI,bientot:l=>{file=l.filter(n=>tx[n]&&tx[n].t.length<3).slice(0,CAP-4)},dit:v=>{parole=v},ou,init,charge,libere,a:n=>!!tx[n],montre,vers,image,E,get sale(){return sale},get vue(){return nxt||cur}}})();
