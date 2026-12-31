@@ -50,7 +50,8 @@ function init(c){cv=c;gl=c.getContext('webgl2',{antialias:false,alpha:false,powe
   for(const n of['A','B','C','D','F','G','mixe','t','asp','noir','neige','coup','flou','lum','oeil','zoom','foc','haut','bra','bc','cass','dur','doux','gel','sale'])U[n]=gl.getUniformLocation(pr,n);['A','B','C','D','F','G'].forEach((n,i)=>gl.uniform1i(U[n],i));gl.uniform2fv(U.bc,BRA.flatMap(([x,y])=>[x*720,y*1200]))};mk();
  c.addEventListener('webglcontextlost',e=>e.preventDefault());c.addEventListener('webglcontextrestored',()=>{mk();for(const k in tx)tx[k].t=[]})}
 function up(im){const t=gl.createTexture();gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t}
-const img=u=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>j(Error(u));i.src=u});
+// un fichier qui ne répond pas est redemandé, sans abandonner la première demande
+const img=u=>new Promise((r,j)=>{let n=0,ko=0,z=0;const va=()=>{const i=new Image();n++;i.onload=()=>{clearInterval(z);r(i)};i.onerror=()=>{if(++ko>=n){clearInterval(z);j(Error(u))}};i.src=n>1?u+'?'+n:u};va();z=setInterval(()=>n<4?va():clearInterval(z),15000)});
 // Le téléphone ne garde que les plans récents dans sa carte graphique ; les suivants montent un par un, sans à-coup
 const CAP=14;let hor=0,file=[],bat=0;
 const pousse=n=>{const x=tx[n];if(!x)return true;x.u=++hor;if(x.t.length<3)x.t.push(up(x.im[x.t.length]));return x.t.length>2};

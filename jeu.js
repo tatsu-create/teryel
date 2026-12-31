@@ -152,7 +152,7 @@ async function guet(){S.jedda=true;ambiance(CALME,1);let feu=.8,fini=false,occ=f
  // chaque fois que tu détournes les yeux, elle est plus près
  let st=1,la=false,dv=0;S.vu=k=>{if(k=='fen'){if(S.fen){la=true;if(dv<S.fen){dv=S.fen;coeur(.3*dv);dire(null,'loin'+dv).catch(()=>{})}}}else if(la){la=false;st++;S.fen=st==2?2:0;coeur(0)}maj()};
  // Le secret de Jedda : garder le doigt posé, et laisser le feu baisser
- const approche=async()=>{occ=true;lieux(false);await plan('gros2',1.25);const f=attente();let tenu=false,vu=-1;const l=['jo1','jo2','jo3'];actions([{k:'jo_e',tenir:1,debut:()=>{tenu=true},fin:()=>{tenu=false}},{k:'revenir',f:()=>f.ok()}]);Son.niv('jedda',.2,.5);
+ const approche=async()=>{if(occ)return;occ=true;actions([]);lieux(false);await plan('gros2',1.25);const f=attente();let tenu=false,vu=-1;const l=['jo1','jo2','jo3'];actions([{k:'jo_e',tenir:1,debut:()=>{tenu=true},fin:()=>{tenu=false}},{k:'revenir',f:()=>f.ok()}]);Son.niv('jedda',.2,.5);
   seul(async()=>{let r=1;for(;;){await attends(.1);if(!occ)return;if(tenu)jo+=.1;const i=Math.floor(jo/3.2);if(tenu&&i!=vu&&i<3){vu=i;mets('voix',l[i],'j')}if(jo>=9.6){S.ouiza=true;return f.ok()}}});
   await f.p;mets('voix');occ=false;Son.niv('jedda',.6,1);S.ici='feu';lieux(true,'feu');maj()};
  seul(async()=>{let bas=false;while(!fini){await attends(.25);feu=Math.max(0,feu-.25/(S.chale?19:30));S.br=.35+.65*Math.sqrt(feu);S.gel=feu<=0?Math.min(.45,(S.gel||0)+.012):Math.max(0,(S.gel||0)-.03);Encre.vers({gel:Math.max(S.gel,[0,.16,.28][S.err||0]),...(S.ici=='feu'&&!occ?{lampe:LUM.foyer.lampe*S.br*[1,.78,.6][S.err||0]}:{})},.25);Son.niv('feu',.15+.65*feu,.25);if(feu<.35&&!bas){bas=true;if(!occ){dire(null,'froid').catch(()=>{});maj()}}if(feu>.5)bas=false}});

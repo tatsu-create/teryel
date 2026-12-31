@@ -6,7 +6,7 @@ const F={
 'app/icone-512.png':'4d0a2b82862d',
 'app/icone-m.png':'2342c6dd0eeb',
 'app.js':'4da495eca437',
-'encre.js':'44fcd7252e01',
+'encre.js':'e71250059aae',
 'img/bols1_a.jpg':'4b43ad8ab754',
 'img/bols1_b.jpg':'d3bd68e4c636',
 'img/bols1_c.jpg':'70876d727a09',
@@ -299,7 +299,7 @@ const F={
 'img/tresse4_b.jpg':'7a79a3bd254e',
 'img/tresse4_c.jpg':'d30137b4a06d',
 'index.html':'5a3587bed19c',
-'jeu.js':'b742f6e32d2e',
+'jeu.js':'b158135376d4',
 'manifest.webmanifest':'b308cc6abf3c',
 'nuit2.js':'d8462e885af3',
 'nuit3.js':'3134464f15f8',
@@ -370,7 +370,7 @@ const F={
 'snd/sursaut.mp3':'8e99910efdbe',
 'snd/toit.mp3':'b244896d2995',
 'snd/vent.mp3':'05921156c108',
-'son.js':'0be0ae76aad0',
+'son.js':'5620cc058e03',
 'textes.js':'fb6ba9252ccd'};
 const C='teryel',B=self.registration.scope,cle=p=>B+p+'?h='+F[p],TETE=/\.(html|js|css|webmanifest|woff2)$/;
 const type=p=>({html:'text/html;charset=utf-8',js:'text/javascript;charset=utf-8',css:'text/css;charset=utf-8',jpg:'image/jpeg',png:'image/png',mp3:'audio/mpeg',woff2:'font/woff2',webmanifest:'application/manifest+json'})[p.split('.').pop()]||'application/octet-stream';
