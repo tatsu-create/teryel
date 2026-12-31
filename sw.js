@@ -6,7 +6,7 @@ const F={
 'app/icone-512.png':'4d0a2b82862d',
 'app/icone-m.png':'2342c6dd0eeb',
 'app.js':'4da495eca437',
-'encre.js':'d91b423c77cb',
+'encre.js':'99b487554b84',
 'img/bols1_a.jpg':'4b1891d3aa19',
 'img/bols1_b.jpg':'e2e9df15eb98',
 'img/bols1_c.jpg':'e13821a01461',
