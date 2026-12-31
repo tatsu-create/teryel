@@ -31,7 +31,9 @@ void main(){
  float g1=mix(mix(1.-smoothstep(.55,.95,mo),1.-smoothstep(.05,.50,mo),ja),1.-smoothstep(.28,.72,mo),bl);
  x=mix(y*vec3(.94,.98,1.06),x,max(g1,rg*(1.-.25*mo)));
  vec2 z=v-.5;x*=1.-.66*pow(clamp((length(z*vec2(1.05,1.))-.30)/.42,0.,1.),1.5);
- x*=.95;x/=1.+.42*x;vec3 c=pow(max(x,0.),vec3(1./2.2));
+ x=max(x,0.)*.70;x/=1.+.42*x;
+ // les ombres ne bougent pas, les clairs plafonnent en douceur, les couleurs vives s'apaisent
+ float hi=max(x.r,max(x.g,x.b))+1e-5,ho=hi>.30?.30+.44*(1.-exp((.30-hi)/.44)):hi;x*=ho/hi;float hl=dot(x,LW);x=mix(vec3(hl),x,1.-.10*clamp((.75-hl/ho)/.5,0.,1.)*clamp(ho/.3,0.,1.));vec3 c=pow(max(x,0.),vec3(1./2.2));
  float gp=n(q*.62)*.4+n(q*1.35+9.)*.35+n(q*2.6+4.)*.25;c*=1.+(gp-.5)*(.05+.75*sale);c=mix(c,vec3(dot(c,LW)),.25*sale);
  c=max(c,vec3(.040,.036,.042));c*=1.-.10*doux;
  if(neige>0.)for(int i=0;i<4;i++){float f=float(i),s=9.+f*7.;vec2 e=v*vec2(asp,1.)*s+vec2(sin(t*.35+f)*.5+t*.12,t*(1.5+f*.35));vec2 id=floor(e),r=fract(e)-.5;float X=h(id+f*17.);r+=vec2(X-.5,h(id+3.)-.5)*.6;c=mix(c,vec3(.80,.86,.96),.75*neige*step(.62,X)*smoothstep(.10,.06,length(r)));}
@@ -53,7 +55,7 @@ function up(im){const t=gl.createTexture();gl.activeTexture(gl.TEXTURE7);gl.bind
 // un fichier qui ne répond pas est redemandé, sans abandonner la première demande
 const img=u=>new Promise((r,j)=>{let n=0,ko=0,z=0;const va=()=>{const i=new Image();n++;i.onload=()=>{clearInterval(z);r(i)};i.onerror=()=>{if(++ko>=n){clearInterval(z);j(Error(u))}};i.src=n>1?u+'?'+n:u};va();z=setInterval(()=>n<4?va():clearInterval(z),15000)});
 // Le téléphone ne garde que les plans récents dans sa carte graphique ; les suivants montent un par un, sans à-coup
-const CAP=14;let hor=0,file=[],bat=0;
+const CAP=9;let hor=0,file=[],bat=0;
 const pousse=n=>{const x=tx[n];if(!x)return true;x.u=++hor;if(x.t.length<3)x.t.push(up(x.im[x.t.length]));return x.t.length>2};
 const vide=()=>{const l=Object.keys(tx).filter(k=>tx[k].t.length&&k!==cur&&k!==nxt);if(l.length<CAP)return;const k=l.sort((a,b)=>tx[a].u-tx[b].u)[0];tx[k].t.forEach(t=>gl.deleteTexture(t));tx[k].t=[]};
 const prete=n=>{while(!pousse(n));return tx[n].t};
@@ -74,7 +76,8 @@ function montre(n,duree=.6){if(cur===n&&!nxt)return;if(nxt){cur=nxt}if(!cur){cur
 function vers(o,d=1){for(const k in o)cible[k]={a:E[k],b:o[k],t:0,d:Math.max(.001,d)}}
 function image(dt,t){for(const k in cible){const c=cible[k];c.t+=dt;const p=Math.min(1,c.t/c.d);E[k]=c.a+(c.b-c.a)*p*p*(3-2*p);if(p>=1)delete cible[k]}
  if(nxt){mt+=dt/md;if(mt>=1){cur=nxt;nxt=null}}E.x+=(E.tx-E.x)*Math.min(1,dt*3);E.y+=(E.ty-E.y)*Math.min(1,dt*3);E.coup=Math.max(0,E.coup-dt*2.6);salit(dt);if(!cur||!tx[cur])return;
- const R=Math.min(devicePixelRatio||1,2),w=Math.round(cv.clientWidth*R),h=Math.round(cv.clientHeight*R);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}gl.viewport(0,0,w,h);
+ const ms=performance.now()-(cv.t0||0);cv.t0=performance.now();if(ms>4&&ms<200){cv.lent=(cv.lent||16)*.97+ms*.03;if(cv.lent>27&&(cv.def||1)>.6){cv.def=(cv.def||1)*.8;cv.lent=16}}
+ const R=Math.min(devicePixelRatio||1,1080/Math.max(cv.clientWidth,1)*(innerWidth>innerHeight?2:1),3)*(cv.def||1),w=Math.round(cv.clientWidth*R),h=Math.round(cv.clientHeight*R);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}gl.viewport(0,0,w,h);
  if(++bat%3==0){vide();if(!nxt){const l=[...(VARI[cur]||'')].map(k=>cur+k).find(k=>tx[k]&&tx[k].t.length<3);if(l)pousse(l);else if(file.length&&pousse(file[0]))file.shift()}}
  const c=prete(cur),[vn,va]=visage(dt),b=(i,x)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x)},q=tx[nxt]?prete(nxt):vn?prete(vn):c;b(0,c[0]);b(1,c[1]);b(2,q[0]);b(3,q[1]);b(4,c[2]);b(5,q[2]);
  const fl=1+(E.doux?.4:1)*(.07*Math.sin(t*2.3)*Math.sin(t*.9)+.025*Math.sin(t*5.1)),f=(k,x)=>gl.uniform1f(U[k],x);

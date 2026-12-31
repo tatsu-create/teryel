@@ -4,7 +4,7 @@ const gros=q=>'gros'+(q==S.f3?{j:7,m:4,t:6}:{j:2,m:3,t:5})[q];
 const tous=()=>S.tiziri?['j','m','t']:['j','m'],MUE3={j:['mue6','mue7'],m:['mue4','mue5'],t:['mue1','mue2']},SEUIL={j:'ouvert9',m:'ouvert1',t:'ouvert2'},PLACE={j:P.jedda,m:P.maman,t:P.tiziri};
 const base3=()=>{S.jedda=S.maman=true;S.noir=false;S.gel=0;lieux(false);S.br=1};
 const CH3=[
-async function matin(){base3();S.jour=true;ambiance({vent:.18,siffle:.1,feu:.6,jedda:0,peur:0},2.5);S.du=0;va(foyer(),.01);Encre.vers({noir:0},3);await attends(1.6);await dire(null,'r1',.3);if(!S.tiziri){await quitte('main1');await dire(null,'r2',.5);await quitte(foyer())}
+async function matin(){base3();S.jour=true;ambiance({vent:.18,siffle:.1,feu:.6,jedda:0,peur:0},2.5);S.du=0;va(foyer(),.01);Encre.vers({noir:0},3);await attends(1.6);await dire(null,'r1',.3);await dire(null,'r1b',.4);if(!S.tiziri){await quitte('main1');await dire(null,'r2',.5);await quitte(foyer())}
  // une vraie journée avec elles : ce que tu apprends ici te servira ce soir
  await dire(null,'jr0');const vus=new Set(),l=tous();while(vus.size<l.length){va(foyer(),.4);const q=await choix(l.filter(q=>!vus.has(q)).map(q=>({k:q,v:q,l:0})),16);if(!q)break;vus.add(q);
   if(q=='t'){await quitte('tresse1');mets('voix','g_tresse');await tresse(4,2);mets('voix');va('gros8',.5);await attends(.6);await dire('t','jr_t',.5)}
@@ -45,7 +45,7 @@ async function dehors(){base3();S.br=.6;S.jour=false;ambiance({vent:.08,siffle:0
  if(r!='ouvert')await visage('n1');
  va(cercle3(),.7);dur(.7,1);coeur(.6);await attends(.8);mets('voix','z_q');const f=attente();actions(tous().map(q=>({k:q,f:()=>f.ok(q)})));const q=await f.p;actions([]);mets('voix');if(q!=S.f3)await visage('n0');
  await ouvre(SEUIL[S.f3]);await attends(1.1);await dire(S.f3,'v1');await combat()},
-async function printemps(){base3();S.ete=true;S.du=0;S.gel=0;Son.niv('peur',0,.1);ambiance({vent:.1,siffle:0,feu:.6,jedda:.3},2);va(foyer(),.01);Encre.vers({noir:0},2.5);await attends(2);await dire(S.f3,'y0',.6);await attends(1.5);Encre.vers({noir:1},1.6);await attends(1.8);ambiance({vent:.05,feu:0,jedda:0},1.5);Son.niv('oiseaux',.55,2.5);const c=S.tiziri?'chene1':'chene2';va(c,.01);Encre.vers({zoom:1.2},.01);Encre.vers({noir:0},3);Encre.vers({zoom:1.05},12);await attends(2.4);await dire(null,'y1',.8);if(!S.tiziri)await dire(null,'y2',.8);await attends(1.2);
+async function printemps(){base3();S.ete=true;S.du=0;S.gel=0;Son.niv('peur',0,.1);ambiance({vent:.1,siffle:0,feu:.6,jedda:.3},2);va(foyer(),.01);Encre.vers({noir:0},2.5);await attends(2);await dire(S.f3,'y0',.6);await attends(1.5);Encre.vers({noir:1},1.6);await attends(1.8);ambiance({vent:.05,feu:0,jedda:0},1.5);Son.niv('oiseaux',.55,2.5);const c=S.tiziri?'chene1':'chene2';va(c,.01);Encre.vers({zoom:1.2},.01);Encre.vers({noir:0},3);Encre.vers({zoom:1.05},12);await attends(2.4);await dire(null,'y1',.8);if(!S.tiziri)await dire(null,'y2',.8);await dire(null,S.tiziri&&S.dit?'y5':'y4',.8);await attends(1.2);
  Son.niv('oiseaux',0,3);Encre.vers({lampe:0,lune:.36,amb:.06},4);Son.niv('grenouilles',.38,4);await attends(4);await dire(null,'y3',1.4);await attends(2.5);Son.niv('grenouilles',0,.05);Son.niv('vent',0,.05);dur(.8,.3);bruit('s_gren',2.6);await attends(3.4);
  if(S.ouiza)await seuil();
  for(let i=0;i<3;i++){Son.joue('frappe',{p:P.porte,g:.8,v:.9});E.coup=.5;vib(60);if(i==2){E.noir=1}await attends(.85)}await attends(1.8);throw{fin:S.tiziri?'chene':'vide'}}];
