@@ -8,7 +8,8 @@ A horror game for phones, inspired by the tales of Kabylia, in Algeria.
 
 It is winter. You guard the door. Someone knocks and says "it's me". Listen to the bracelets, look under the door, and decide whether to open.
 
-- Three nights, four endings
+- Three nights, five endings
+- Your choices follow you: what you say out loud, Teryel can hear
 - Wear headphones: you play with your ears
 - Subtitles in English, French, Arabic, German, Spanish, Italian and Russian
 - Works in the browser, or installed on your phone, even offline

@@ -6,8 +6,8 @@ function faute(){if(S.comptee)return;S.comptee=true;partie.err={n:nuit,c:erreurs
 // Après deux erreurs, un indice est perdu. Jamais le seul qui permet de savoir
 const perdu=()=>FAIBLE()<2?null:nuit==2&&S.appris=='ecouter'?'dessous':'ecouter';
 // Après une erreur, elle change de ruse : apprendre par coeur ne sert à rien
-function ruse(){if(nuit==1){const l=[[0,0,0],...[0,1,2].filter(k=>k!=S.fele).map(k=>[0,1,2].map(i=>i==k))].filter(m=>m.map(Number).join()!=S.faux.map(Number).join());S.faux=l[Math.floor(Math.random()*l.length)];if(cp<7&&Math.random()<.5)S.ordre=[...S.ordre].reverse()}
- if(nuit==2){if(S.appris){const l=['ecouter','demander','dessous'].filter(k=>k!=S.appris);S.appris=l[Math.floor(Math.random()*l.length)]}if(cp<5&&Math.random()<.5)S.o2=[...S.o2].reverse()}}
+function ruse(){if(nuit==1){const l=[[0,0,0],...[0,1,2].filter(k=>k!=S.fele).map(k=>[0,1,2].map(i=>i==k))].filter(m=>m.map(Number).join()!=S.faux.map(Number).join());S.faux=l[Math.floor(Math.random()*l.length)];if(cp<9&&Math.random()<.5)S.ordre=[...S.ordre].reverse()}
+ if(nuit==2){if(S.appris){const l=['ecouter','demander','dessous'].filter(k=>k!=S.appris);S.appris=l[Math.floor(Math.random()*l.length)]}if(cp<6&&Math.random()<.5)S.o2=[...S.o2].reverse()}}
 async function rappel(){const c=FAIBLE();if(!c)return;await attends(.8);await dire(null,c>1?'er_'+perdu():nuit<3?'er1':'er1b',.6);if(c>1)await dire(null,'er2',.6)}
 const noirNet=v=>{E.noir=v;Encre.vers({noir:v},.001)};
 const muet=(d=.12)=>{ambiance({vent:0,siffle:0,feu:0,jedda:0,peur:0,dort:0},d);coeur(0)};
